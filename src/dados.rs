@@ -1,4 +1,4 @@
-//! Persistência em `%LOCALAPPDATA%\FinLauncher`.
+//! Persistência em `%LOCALAPPDATA%\SharkLauncher`.
 
 use crate::atalho::Atalho;
 use crate::catalogo::Item;
@@ -139,11 +139,33 @@ impl Usuario {
     }
 }
 
+const VARIAVEL: &str = "SHARKLAUNCHER_DADOS";
+
+pub fn em_pasta_alternativa() -> bool {
+    std::env::var_os(VARIAVEL).is_some()
+}
+
+/// Aproveita a pasta de dados que o programa usava com outro nome.
+pub fn trazer_de(nome: &str) {
+    let nova = pasta();
+    mover_dados(&nova.with_file_name(nome), &nova);
+}
+
+fn mover_dados(antiga: &Path, nova: &Path) {
+    if antiga.is_dir() && !nova.exists() {
+        match fs::rename(antiga, nova) {
+            // Ele guarda o caminho completo das miniaturas; a próxima varredura o refaz.
+            Ok(()) => drop(fs::remove_file(nova.join("catalogo.json"))),
+            Err(erro) => eprintln!("não foi possível trazer os dados antigos: {erro}"),
+        }
+    }
+}
+
 fn pasta() -> PathBuf {
-    std::env::var_os("FINLAUNCHER_DADOS")
+    std::env::var_os(VARIAVEL)
         .map(PathBuf::from)
-        .or_else(|| Some(PathBuf::from(std::env::var_os("LOCALAPPDATA")?).join("FinLauncher")))
-        .unwrap_or_else(|| std::env::temp_dir().join("FinLauncher"))
+        .or_else(|| Some(PathBuf::from(std::env::var_os("LOCALAPPDATA")?).join("SharkLauncher")))
+        .unwrap_or_else(|| std::env::temp_dir().join("SharkLauncher"))
 }
 
 pub fn pasta_imagens() -> PathBuf {
@@ -288,7 +310,7 @@ struct Trava(Option<HANDLE>);
 impl Trava {
     fn obter() -> Self {
         unsafe {
-            let mutex = CreateMutexW(None, false, w!(r"Local\FinLauncher.Dados")).ok();
+            let mutex = CreateMutexW(None, false, w!(r"Local\SharkLauncher.Dados")).ok();
             if let Some(mutex) = mutex {
                 WaitForSingleObject(mutex, 2000);
             }
@@ -313,7 +335,8 @@ mod testes {
     use super::*;
 
     fn pasta_de_teste(nome: &str) -> PathBuf {
-        let pasta = std::env::temp_dir().join(format!("finlauncher-{nome}-{}", std::process::id()));
+        let pasta =
+            std::env::temp_dir().join(format!("sharklauncher-{nome}-{}", std::process::id()));
         fs::create_dir_all(&pasta).unwrap();
         pasta
     }
@@ -367,6 +390,28 @@ mod testes {
         assert_eq!(intacto, antigo);
         assert!(renovado > antigo);
         assert_eq!(conteudo, b"[]");
+    }
+
+    #[test]
+    fn traz_os_dados_do_nome_antigo_uma_vez() {
+        let base = pasta_de_teste("nome-antigo");
+        let (antiga, nova) = (base.join("Antigo"), base.join("Novo"));
+        let criar = |conteudo: &str| {
+            fs::create_dir_all(&antiga).unwrap();
+            fs::write(antiga.join("usuario.json"), conteudo).unwrap();
+            fs::write(antiga.join("catalogo.json"), "[]").unwrap();
+        };
+        criar("primeiro");
+        mover_dados(&antiga, &nova);
+        let (movida, catalogo) = (!antiga.exists(), nova.join("catalogo.json").exists());
+        // Dados já existentes com o nome novo nunca são trocados.
+        criar("segundo");
+        mover_dados(&antiga, &nova);
+        let usuario = fs::read_to_string(nova.join("usuario.json")).unwrap();
+        fs::remove_dir_all(&base).unwrap();
+        assert!(movida);
+        assert!(!catalogo);
+        assert_eq!(usuario, "primeiro");
     }
 
     #[test]

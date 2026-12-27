@@ -1,4 +1,4 @@
-﻿; Instalador do FinLauncher (Inno Setup 6), gerado por ferramentas\empacotar.ps1.
+﻿; Instalador do SharkLauncher (Inno Setup 6), gerado por ferramentas\empacotar.ps1.
 ;
 ; Instala só para o usuário atual, sem pedir administrador, e escolhe sozinho entre 64 e 32 bits.
 ; Se faltar o Windows App Runtime, baixa o instalador oficial da Microsoft.
@@ -12,13 +12,13 @@
 
 [Setup]
 AppId={{6C0B2B0E-5D0B-4B43-9C39-2B5E8F2E7A41}
-AppName=FinLauncher
+AppName=SharkLauncher
 AppVersion={#Versao}
 AppPublisher=SharkSource
-AppPublisherURL=https://github.com/SharkSource/FinLauncher
-AppSupportURL=https://github.com/SharkSource/FinLauncher/issues
+AppPublisherURL=https://github.com/SharkSource/SharkLauncher
+AppSupportURL=https://github.com/SharkSource/SharkLauncher/issues
 VersionInfoVersion={#Versao}
-DefaultDirName={localappdata}\Programs\FinLauncher
+DefaultDirName={localappdata}\Programs\SharkLauncher
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 MinVersion=10.0.17763
@@ -26,10 +26,10 @@ ArchitecturesInstallIn64BitMode=x64compatible
 ; Quem fecha o programa é EncerrarPrograma: o residente não tem janela para o Windows fechar.
 CloseApplications=no
 OutputDir={#Pacotes}
-OutputBaseFilename=finlauncher-{#Versao}-instalador
-SetupIconFile=..\assets\finlauncher.ico
-UninstallDisplayIcon={app}\finlauncher.exe
-UninstallDisplayName=FinLauncher
+OutputBaseFilename=sharklauncher-{#Versao}-instalador
+SetupIconFile=..\assets\sharklauncher.ico
+UninstallDisplayIcon={app}\sharklauncher.exe
+UninstallDisplayName=SharkLauncher
 WizardStyle=modern
 Compression=lzma2/max
 SolidCompression=yes
@@ -42,26 +42,34 @@ Name: "iniciar"; Description: "Iniciar com o Windows, para o atalho da busca est
 Name: "area"; Description: "Criar um atalho na área de trabalho"; Flags: unchecked
 
 [Files]
-Source: "{#Pacotes}\x64\finlauncher.exe"; DestDir: "{app}"; Check: EmX64; Flags: ignoreversion
-Source: "{#Pacotes}\x86\finlauncher.exe"; DestDir: "{app}"; Check: not EmX64; Flags: ignoreversion
+Source: "{#Pacotes}\x64\sharklauncher.exe"; DestDir: "{app}"; Check: EmX64; Flags: ignoreversion
+Source: "{#Pacotes}\x86\sharklauncher.exe"; DestDir: "{app}"; Check: not EmX64; Flags: ignoreversion
 Source: "{#Pacotes}\LICENCAS-DE-TERCEIROS.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\LICENSE.md"; DestDir: "{app}"; Flags: ignoreversion
 
+; Até a 0.3.0, o programa se chamava FinLauncher. O AppId é o mesmo, então a versão nova entra na
+; pasta em que a antiga estava.
+[InstallDelete]
+Type: files; Name: "{app}\finlauncher.exe"
+Type: files; Name: "{userprograms}\FinLauncher.lnk"
+Type: files; Name: "{userdesktop}\FinLauncher.lnk"
+
 [Icons]
-Name: "{userprograms}\FinLauncher"; Filename: "{app}\finlauncher.exe"
-Name: "{userdesktop}\FinLauncher"; Filename: "{app}\finlauncher.exe"; Tasks: area
+Name: "{userprograms}\SharkLauncher"; Filename: "{app}\sharklauncher.exe"
+Name: "{userdesktop}\SharkLauncher"; Filename: "{app}\sharklauncher.exe"; Tasks: area
 
 [Registry]
 ; O mesmo valor que a opção dos Ajustes grava. A segunda linha só garante a remoção, caso a opção
 ; tenha sido ligada depois, por lá.
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "FinLauncher"; ValueData: """{app}\finlauncher.exe"" --bandeja"; Tasks: iniciar
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "FinLauncher"; Flags: uninsdeletevalue dontcreatekey
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "SharkLauncher"; ValueData: """{app}\sharklauncher.exe"" --bandeja"; Tasks: iniciar
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "SharkLauncher"; Flags: uninsdeletevalue dontcreatekey
 
 [Run]
-Filename: "{app}\finlauncher.exe"; Description: "Abrir o FinLauncher"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\sharklauncher.exe"; Description: "Abrir o SharkLauncher"; Flags: nowait postinstall skipifsilent
 
 [Code]
 const
+  InicioAutomatico = 'Software\Microsoft\Windows\CurrentVersion\Run';
   PacotesDoWindows = 'Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\Repository\Packages';
   PaginaDoRuntime = 'https://learn.microsoft.com/windows/apps/windows-app-sdk/downloads';
   VersaoMinima = '2.6.4.0';
@@ -118,12 +126,12 @@ procedure EncerrarPrograma;
 var
   Codigo: Integer;
 begin
-  Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /IM finlauncher.exe', '', SW_HIDE, ewWaitUntilTerminated, Codigo);
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /IM sharklauncher.exe /IM finlauncher.exe', '', SW_HIDE, ewWaitUntilTerminated, Codigo);
 end;
 
 procedure InitializeWizard;
 begin
-  PaginaDeDownload := CreateDownloadPage('Windows App Runtime', 'Baixando da Microsoft um componente de que o FinLauncher precisa (cerca de 120 MB).', nil);
+  PaginaDeDownload := CreateDownloadPage('Windows App Runtime', 'Baixando da Microsoft um componente de que o SharkLauncher precisa (cerca de 120 MB).', nil);
 end;
 
 function InstalarRuntime: String;
@@ -162,6 +170,16 @@ begin
     EncerrarPrograma;
 end;
 
+{ Quem ligou o início com o Windows no FinLauncher continua com ele. }
+procedure CurStepChanged(Etapa: TSetupStep);
+begin
+  if (Etapa = ssPostInstall) and RegValueExists(HKCU, InicioAutomatico, 'FinLauncher') then
+  begin
+    RegWriteStringValue(HKCU, InicioAutomatico, 'SharkLauncher', ExpandConstant('"{app}\sharklauncher.exe" --bandeja'));
+    RegDeleteValue(HKCU, InicioAutomatico, 'FinLauncher');
+  end;
+end;
+
 procedure CurUninstallStepChanged(Etapa: TUninstallStep);
 var
   Dados: String;
@@ -170,8 +188,8 @@ begin
     EncerrarPrograma;
   if Etapa = usPostUninstall then
   begin
-    Dados := ExpandConstant('{localappdata}\FinLauncher');
-    if DirExists(Dados) and (SuppressibleMsgBox('Apagar também os favoritos, as categorias e as preferências do FinLauncher?', mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES) then
+    Dados := ExpandConstant('{localappdata}\SharkLauncher');
+    if DirExists(Dados) and (SuppressibleMsgBox('Apagar também os favoritos, as categorias e as preferências do SharkLauncher?', mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES) then
       DelTree(Dados, True, True, True);
   end;
 end;

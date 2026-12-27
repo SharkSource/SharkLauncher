@@ -86,7 +86,7 @@ fn versao(situacao: &Situacao, context: &ViewContext<Biblioteca>) -> View {
         _ => (Mensagem::VerificarAtualizacao, "Verificar atualizações"),
     };
     cartao(
-        &format!("FinLauncher {}", atualizacao::ATUAL),
+        &format!("SharkLauncher {}", atualizacao::ATUAL),
         descricao,
         Button::new()
             .is_enabled(*situacao != Situacao::Verificando)

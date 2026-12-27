@@ -1,6 +1,6 @@
 //! Pesquisa de arquivos e pastas pelo nome, em todos os discos do computador.
 //!
-//! O índice do Windows costuma cobrir só a pasta do usuário, então o FinLauncher mantém uma lista
+//! O índice do Windows costuma cobrir só a pasta do usuário, então o SharkLauncher mantém uma lista
 //! de nomes por disco. Quem a refaz é um processo curto e de baixa prioridade, iniciado pela busca
 //! rápida quando a lista envelhece. O residente não participa, e nada vigia os discos.
 //!
@@ -407,7 +407,7 @@ mod testes {
     #[test]
     fn percorre_sem_pastas_geradas() {
         let raiz =
-            std::env::temp_dir().join(format!("finlauncher-arquivos-{}", std::process::id()));
+            std::env::temp_dir().join(format!("sharklauncher-arquivos-{}", std::process::id()));
         for pasta in [
             r"docs\vazia",
             r"node_modules\pacote",

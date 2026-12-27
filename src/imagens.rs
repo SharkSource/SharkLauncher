@@ -266,7 +266,7 @@ mod testes {
     fn gera_icone_e_capa_no_tamanho_do_cache() {
         let _com = crate::com::Apartamento::novo();
         let pasta =
-            std::env::temp_dir().join(format!("finlauncher-imagens-{}", std::process::id()));
+            std::env::temp_dir().join(format!("sharklauncher-imagens-{}", std::process::id()));
         let mut gerador = Gerador::novo(pasta.clone(), false);
         let windows = PathBuf::from(std::env::var_os("SystemRoot").unwrap());
 

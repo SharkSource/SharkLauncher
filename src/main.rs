@@ -15,6 +15,7 @@ mod conta;
 mod dados;
 mod imagens;
 mod inicializacao;
+mod nome_antigo;
 mod ordem;
 mod residente;
 mod seletor;

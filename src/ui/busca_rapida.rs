@@ -251,7 +251,7 @@ impl Component for BuscaRapida {
         if let Some(posicao) = posicao {
             aparencia = aparencia.initial_position(*posicao);
         }
-        context.window_title("Busca rápida do FinLauncher");
+        context.window_title("Busca rápida do SharkLauncher");
         context.window_visuals(aparencia);
         let campo = self.campo.clone();
         context.use_effect("foco", (), move || {

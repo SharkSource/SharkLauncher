@@ -68,7 +68,7 @@ def main(saida):
 
     linha = "=" * 80
     with open(saida, "w", encoding="utf-8", newline="\r\n") as arquivo:
-        arquivo.write("O FinLauncher inclui os componentes abaixo, usados sob a licença MIT.\n")
+        arquivo.write("O SharkLauncher inclui os componentes abaixo, usados sob a licença MIT.\n")
         for texto, nomes in textos.items():
             arquivo.write(f"\n{linha}\n{', '.join(nomes)}\n{linha}\n\n{texto}\n")
 

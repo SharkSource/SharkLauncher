@@ -1,22 +1,22 @@
 <p align="center">
-  <img src="assets/logo.png" width="128" alt="Logo do FinLauncher: uma barbatana de tubarão">
+  <img src="assets/logo.png" width="128" alt="Logo do SharkLauncher: uma barbatana de tubarão">
 </p>
 
-<h1 align="center">FinLauncher</h1>
+<h1 align="center">SharkLauncher</h1>
 
 Lançador leve de apps, jogos e atalhos para Windows, em Rust e WinUI 3, em 64 e 32 bits.
 
-**[Baixar a versão mais recente](https://github.com/SharkSource/FinLauncher/releases/latest)**
+**[Baixar a versão mais recente](https://github.com/SharkSource/SharkLauncher/releases/latest)**
 
 ## Instalar
 
 Na página da versão, baixe um destes arquivos:
 
-- **`finlauncher-…-instalador.exe`** (recomendado): escolhe entre 64 e 32 bits e instala só para o seu
+- **`sharklauncher-…-instalador.exe`** (recomendado): escolhe entre 64 e 32 bits e instala só para o seu
   usuário, sem precisar de administrador. Se faltar o Windows App Runtime, ele o baixa da Microsoft;
   essa parte pode pedir permissão. Para remover, use *Aplicativos instalados*, nas Configurações do
   Windows.
-- **`finlauncher-…-x64.zip`** ou **`…-x86.zip`**: sem instalação, para quem já tem o
+- **`sharklauncher-…-x64.zip`** ou **`…-x86.zip`**: sem instalação, para quem já tem o
   [Windows App Runtime](https://learn.microsoft.com/windows/apps/windows-app-sdk/downloads) 2.6.4 ou
   mais novo.
 
@@ -24,7 +24,8 @@ Requer o Windows 10 1809 ou mais novo. O programa não tem assinatura digital, e
 exibir um aviso na primeira vez. As somas SHA-256 acompanham cada versão.
 
 Para atualizar, abra *Ajustes*, clique em *Verificar atualizações* e rode o instalador novo. Os
-favoritos e as preferências são mantidos.
+favoritos e as preferências são mantidos, inclusive os do FinLauncher, como o programa se chamava até a
+versão 0.3.0.
 
 ## Busca rápida
 
@@ -69,11 +70,11 @@ favoritos e as preferências são mantidos.
 
 ## Privacidade
 
-Os dados ficam só no computador, em `%LOCALAPPDATA%\FinLauncher`: preferências, favoritos, contagem de
+Os dados ficam só no computador, em `%LOCALAPPDATA%\SharkLauncher`: preferências, favoritos, contagem de
 uso, a lista de apps e seus ícones, as listas de nomes de arquivos e os caminhos dos 200 últimos
 abertos pela busca. Os comandos e as pesquisas que você digita não são gravados.
 
-O FinLauncher só acessa a internet quando você clica em *Verificar atualizações*. As pesquisas no
+O SharkLauncher só acessa a internet quando você clica em *Verificar atualizações*. As pesquisas no
 Google são abertas pelo navegador.
 
 ## Como fica leve
@@ -96,10 +97,10 @@ Requer Rust 1.95+, as ferramentas C++ do Visual Studio, o SDK do Windows e o
 mais novo, que também precisa estar instalado na máquina de quem usa.
 
 ```sh
-cargo build --release   # target/x86_64-pc-windows-msvc/release/finlauncher.exe
+cargo build --release   # target/x86_64-pc-windows-msvc/release/sharklauncher.exe
 cargo test
 
-# 32 bits: target/i686-pc-windows-msvc/release/finlauncher.exe
+# 32 bits: target/i686-pc-windows-msvc/release/sharklauncher.exe
 rustup target add i686-pc-windows-msvc
 cargo build --release --target i686-pc-windows-msvc
 ```
@@ -120,7 +121,7 @@ e publica a versão.
 | `--arquivos` | Atualiza as listas de arquivos; com um texto em seguida, pesquisa nelas |
 | `--varrer` | Lista na saída padrão o que foi encontrado (use com `\| more`) |
 
-A variável `FINLAUNCHER_DADOS` aponta outra pasta para os dados, útil em testes.
+A variável `SHARKLAUNCHER_DADOS` aponta outra pasta para os dados, útil em testes.
 
 ## Código
 

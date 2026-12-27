@@ -398,7 +398,7 @@ const HOSPEDEIROS: [&str; 8] = [
     "conhost.exe",
 ];
 
-/// Deduz a categoria. `alvo` é o que o FinLauncher abre; `destino` e `argumentos`, o que o atalho
+/// Deduz a categoria. `alvo` é o que o SharkLauncher abre; `destino` e `argumentos`, o que o atalho
 /// executa de fato, quando o Windows informa.
 pub fn classificar(nome: &str, alvo: &str, destino: &str, argumentos: &str) -> Categoria {
     let alvo = alvo.to_lowercase();

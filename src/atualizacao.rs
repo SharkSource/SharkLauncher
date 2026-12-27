@@ -12,7 +12,7 @@ use windows::core::{Error, PCWSTR, Result, w};
 
 pub const ATUAL: &str = env!("CARGO_PKG_VERSION");
 /// Fixa: nenhum endereço recebido pela rede é aberto.
-pub const PAGINA: &str = "https://github.com/SharkSource/FinLauncher/releases/latest";
+pub const PAGINA: &str = "https://github.com/SharkSource/SharkLauncher/releases/latest";
 const TAMANHO_MAXIMO: usize = 1 << 20;
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -84,7 +84,7 @@ impl Drop for Conexao {
 fn baixar() -> Result<Option<Vec<u8>>> {
     unsafe {
         let sessao = Conexao::nova(WinHttpOpen(
-            w!("FinLauncher"),
+            w!("SharkLauncher"),
             WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
             PCWSTR::null(),
             PCWSTR::null(),
@@ -95,7 +95,7 @@ fn baixar() -> Result<Option<Vec<u8>>> {
         let pedido = Conexao::nova(WinHttpOpenRequest(
             servidor.0,
             w!("GET"),
-            w!("/repos/SharkSource/FinLauncher/releases/latest"),
+            w!("/repos/SharkSource/SharkLauncher/releases/latest"),
             PCWSTR::null(),
             PCWSTR::null(),
             std::ptr::null(),

@@ -3,13 +3,23 @@
 use windows_registry::{CURRENT_USER, Result};
 
 const CHAVE: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
-const VALOR: &str = "FinLauncher";
+const VALOR: &str = "SharkLauncher";
 
 pub fn ativa() -> bool {
     CURRENT_USER
         .open(CHAVE)
         .and_then(|chave| chave.get_string(VALOR))
         .is_ok()
+}
+
+/// Troca o valor gravado com outro nome pelo atual, que aponta para este executável.
+pub fn trazer_de(nome: &str) -> Result<()> {
+    let chave = CURRENT_USER.create(CHAVE)?;
+    if chave.get_string(nome).is_err() {
+        return Ok(());
+    }
+    definir(true)?;
+    chave.remove_value(nome)
 }
 
 pub fn definir(ativar: bool) -> Result<()> {

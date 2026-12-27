@@ -3,7 +3,7 @@
 //! Fica bloqueado em `GetMessageW`, sem timers nem threads, e só cria o processo da interface
 //! quando alguém pede.
 
-use crate::dados;
+use crate::{dados, nome_antigo};
 use std::cell::{Cell, RefCell};
 use std::process::{Child, Command};
 use windows::Win32::Foundation::{
@@ -31,7 +31,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 use windows::core::{BOOL, PCWSTR, w};
 
-const CLASSE: PCWSTR = w!("FinLauncher.Residente");
+const CLASSE: PCWSTR = w!("SharkLauncher.Residente");
 const WM_BANDEJA: u32 = WM_APP + 1;
 const WM_ABRIR: u32 = WM_APP + 2;
 const WM_RECARREGAR_ATALHO: u32 = WM_APP + 3;
@@ -57,7 +57,7 @@ thread_local! {
 /// Torna este processo o residente ou, se já houver um, repassa a ele o pedido de abrir a tela.
 pub fn executar(tela: Option<Tela>) {
     unsafe {
-        let _unico = CreateMutexW(None, false, w!(r"Local\FinLauncher.Residente"));
+        let _unico = CreateMutexW(None, false, w!(r"Local\SharkLauncher.Residente"));
         if GetLastError() == ERROR_ALREADY_EXISTS {
             if let (Some(tela), Some(janela)) = (tela, localizar()) {
                 // Cede ao residente o direito de trazer a janela para a frente.
@@ -68,6 +68,7 @@ pub fn executar(tela: Option<Tela>) {
             }
             return;
         }
+        nome_antigo::migrar();
         let _ = SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
 
         let modulo = GetModuleHandleW(None).unwrap_or_default();
@@ -81,7 +82,7 @@ pub fn executar(tela: Option<Tela>) {
         let Ok(janela) = CreateWindowExW(
             WINDOW_EX_STYLE::default(),
             CLASSE,
-            w!("FinLauncher"),
+            w!("SharkLauncher"),
             WS_OVERLAPPED,
             0,
             0,
@@ -294,7 +295,7 @@ fn mostrar_icone(janela: HWND) {
     icone.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP | NIF_SHOWTIP;
     icone.uCallbackMessage = WM_BANDEJA;
     icone.hIcon = icone_do_executavel();
-    icone.szTip = em_utf16("FinLauncher");
+    icone.szTip = em_utf16("SharkLauncher");
     unsafe {
         let _ = Shell_NotifyIconW(NIM_ADD, &icone);
         icone.Anonymous.uVersion = NOTIFYICON_VERSION_4;
@@ -308,7 +309,7 @@ fn avisar_atalho_ocupado(janela: HWND) {
     icone.dwInfoFlags = NIIF_WARNING;
     icone.szInfoTitle = em_utf16("Atalho indisponível");
     let texto = format!(
-        "{} já está em uso por outro programa. Escolha outro nos ajustes do FinLauncher.",
+        "{} já está em uso por outro programa. Escolha outro nos ajustes do SharkLauncher.",
         dados::usuario().atalho.rotulo()
     );
     icone.szInfo = em_utf16(&texto);

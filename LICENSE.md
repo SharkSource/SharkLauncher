@@ -1,4 +1,4 @@
-Required Notice: Copyright (c) 2026 SharkSource (https://github.com/SharkSource/FinLauncher)
+Required Notice: Copyright (c) 2026 SharkSource (https://github.com/SharkSource/SharkLauncher)
 
 # PolyForm Noncommercial License 1.0.0
 

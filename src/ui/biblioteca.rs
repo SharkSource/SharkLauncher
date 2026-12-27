@@ -453,7 +453,7 @@ impl Component for Biblioteca {
         if let Some(posicao) = self.posicao_inicial {
             aparencia = aparencia.initial_placement(posicao);
         }
-        context.window_title("FinLauncher");
+        context.window_title("SharkLauncher");
         context.window_visuals(aparencia);
         context.on_window_size(context.callback(Mensagem::Tamanho));
         context.on_window_placement(context.callback(|posicao: WindowPlacement| {
@@ -477,7 +477,7 @@ impl Component for Biblioteca {
             .rows([GridLength::Auto, GridLength::STAR])
             .children((
                 TitleBar::new()
-                    .title("FinLauncher")
+                    .title("SharkLauncher")
                     .icon(Icon::image_data(super::logotipo()))
                     .preferred_height(WindowTitleBarHeight::Tall)
                     .content(self.campo(context)),
@@ -489,7 +489,7 @@ impl Component for Biblioteca {
                         DragDropPolicy::new()
                             .storage_items(
                                 DragDropAction::new(DragDropOperation::Copy)
-                                    .caption("Adicionar ao FinLauncher"),
+                                    .caption("Adicionar ao SharkLauncher"),
                             )
                             .text(
                                 DragDropAction::new(DragDropOperation::Copy)
@@ -523,7 +523,7 @@ impl Biblioteca {
 
     fn adicionar(&mut self, novos: Vec<Item>, context: &ComponentContext<Self>) {
         if novos.is_empty() {
-            self.aviso = Some("Não há nada que o FinLauncher possa abrir nesse item.".into());
+            self.aviso = Some("Não há nada que o SharkLauncher possa abrir nesse item.".into());
             return;
         }
         self.usuario = dados::alterar(|usuario| {
@@ -1103,7 +1103,7 @@ impl Biblioteca {
                 Secao::Recentes => (
                     "\u{e823}",
                     "Nada aberto ainda".to_owned(),
-                    "O que você abrir pelo FinLauncher aparece aqui",
+                    "O que você abrir pelo SharkLauncher aparece aqui",
                     Some(ver_tudo),
                 ),
                 Secao::Jogos => (
@@ -1225,7 +1225,7 @@ impl Biblioteca {
         match &self.dialogo {
             None => base,
             Some(Dialogo::Adicionar { nome, alvo }) => base
-                .title("Adicionar ao FinLauncher")
+                .title("Adicionar ao SharkLauncher")
                 .primary_button_text("Adicionar")
                 .is_primary_button_enabled(!alvo.trim().is_empty())
                 .content(

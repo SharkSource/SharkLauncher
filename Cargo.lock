@@ -9,18 +9,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826"
 
 [[package]]
-name = "finlauncher"
-version = "0.3.0"
-dependencies = [
- "serde",
- "serde_json",
- "windows",
- "windows-reactor",
- "windows-registry",
- "winresource",
-]
-
-[[package]]
 name = "hashbrown"
 version = "0.17.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -116,6 +104,18 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9c187e0a369471c550af028cba56d4f4fa2a489ad28151ae95a4d340a2a8b782"
 dependencies = [
  "serde_core",
+]
+
+[[package]]
+name = "sharklauncher"
+version = "0.4.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "windows",
+ "windows-reactor",
+ "windows-registry",
+ "winresource",
 ]
 
 [[package]]

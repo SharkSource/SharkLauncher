@@ -1,16 +1,16 @@
-# Instala, abre e desinstala o FinLauncher de verdade, conferindo cada etapa.
+# Instala, abre e desinstala o SharkLauncher de verdade, conferindo cada etapa.
 #
 # Feito para uma máquina descartável: no fim, o programa fica desinstalado.
 
 param([Parameter(Mandatory)] [string] $Pacotes)
 
 $ErrorActionPreference = 'Stop'
-if (-not $env:CI) { throw 'Este teste desinstala o FinLauncher. Para rodá-lo mesmo assim, defina CI=true.' }
+if (-not $env:CI) { throw 'Este teste desinstala o SharkLauncher. Para rodá-lo mesmo assim, defina CI=true.' }
 
-$app = "$env:LOCALAPPDATA\Programs\FinLauncher"
-$dados = "$env:LOCALAPPDATA\FinLauncher"
-$executavel = "$app\finlauncher.exe"
-$atalho = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\FinLauncher.lnk"
+$app = "$env:LOCALAPPDATA\Programs\SharkLauncher"
+$dados = "$env:LOCALAPPDATA\SharkLauncher"
+$executavel = "$app\sharklauncher.exe"
+$atalho = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\SharkLauncher.lnk"
 $silencioso = '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART'
 
 function Conferir([string] $oque, $resultado) {
@@ -28,7 +28,7 @@ function Esperar([int] $segundos, [scriptblock] $condicao) {
 }
 
 function InicioAutomatico {
-    (Get-Item 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run').GetValue('FinLauncher')
+    (Get-Item 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run').GetValue('SharkLauncher')
 }
 
 function Runtime {
@@ -36,26 +36,33 @@ function Runtime {
         Where-Object PSChildName -like 'Microsoft.WindowsAppRuntime.2_*_x64__*' | ForEach-Object PSChildName
 }
 
-$instalador = (Get-Item "$Pacotes\finlauncher-*-instalador.exe").FullName
-$zip = (Get-Item "$Pacotes\finlauncher-*-x64.zip").FullName
-$temporaria = Join-Path ([IO.Path]::GetTempPath()) "finlauncher-teste-$PID"
+$instalador = (Get-Item "$Pacotes\sharklauncher-*-instalador.exe").FullName
+$zip = (Get-Item "$Pacotes\sharklauncher-*-x64.zip").FullName
+$temporaria = Join-Path ([IO.Path]::GetTempPath()) "sharklauncher-teste-$PID"
 Expand-Archive $zip $temporaria
 Write-Host "Windows App Runtime antes: $((Runtime) ?? 'ausente')"
+
+# O que uma instalação antiga, com o nome FinLauncher, deixa para a nova trocar.
+$run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+$atalhoAntigo = Join-Path (Split-Path $atalho) 'FinLauncher.lnk'
+Set-ItemProperty $run FinLauncher '"C:\antigo\finlauncher.exe" --bandeja'
+New-Item -ItemType File -Force $atalhoAntigo | Out-Null
 
 $registro = "$temporaria\instalacao.log"
 $processo = Start-Process $instalador -ArgumentList ($silencioso + '/TASKS=iniciar' + "/LOG=`"$registro`"") -PassThru -Wait
 if ($processo.ExitCode) { Get-Content $registro | Select-Object -Last 40 }
 Conferir "instalação terminou com código $($processo.ExitCode)" ($processo.ExitCode -eq 0)
-Conferir 'o executável é o de 64 bits do pacote' ((Get-FileHash $executavel).Hash -eq (Get-FileHash "$temporaria\finlauncher.exe").Hash)
+Conferir 'o executável é o de 64 bits do pacote' ((Get-FileHash $executavel).Hash -eq (Get-FileHash "$temporaria\sharklauncher.exe").Hash)
 Conferir 'licenças instaladas' ((Test-Path "$app\LICENSE.md") -and (Test-Path "$app\LICENCAS-DE-TERCEIROS.txt"))
 Conferir 'atalho no Menu Iniciar' (Test-Path $atalho)
 Conferir 'início com o Windows' ((InicioAutomatico) -eq "`"$executavel`" --bandeja")
+Conferir 'nada ficou com o nome antigo' (-not (Test-Path $atalhoAntigo) -and -not (Get-Item $run).GetValue('FinLauncher'))
 Conferir "Windows App Runtime: $(Runtime)" (Runtime)
 
 # A janela só aparece se o executável encontrar o runtime.
-$env:FINLAUNCHER_DADOS = "$temporaria\dados"
+$env:SHARKLAUNCHER_DADOS = "$temporaria\dados"
 $janela = Start-Process $executavel -ArgumentList '--ui=biblioteca' -PassThru
-$env:FINLAUNCHER_DADOS = $null
+$env:SHARKLAUNCHER_DADOS = $null
 $apareceu = Esperar 60 { $janela.Refresh(); $janela.HasExited -or $janela.MainWindowHandle -ne 0 }
 Conferir 'a biblioteca abriu' ($apareceu -and -not $janela.HasExited)
 
