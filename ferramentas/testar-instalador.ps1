@@ -45,6 +45,7 @@ Write-Host "Windows App Runtime antes: $((Runtime) ?? 'ausente')"
 # O que uma instalação antiga, com o nome FinLauncher, deixa para a nova trocar.
 $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 $atalhoAntigo = Join-Path (Split-Path $atalho) 'FinLauncher.lnk'
+if (-not (Test-Path $run)) { New-Item $run | Out-Null }
 Set-ItemProperty $run FinLauncher '"C:\antigo\finlauncher.exe" --bandeja'
 New-Item -ItemType File -Force $atalhoAntigo | Out-Null
 
