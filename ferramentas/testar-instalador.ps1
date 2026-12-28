@@ -10,7 +10,9 @@ if (-not $env:CI) { throw 'Este teste desinstala o SharkMenu. Para rodá-lo mesm
 $app = "$env:LOCALAPPDATA\Programs\SharkMenu"
 $dados = "$env:LOCALAPPDATA\SharkMenu"
 $executavel = "$app\sharkmenu.exe"
-$atalho = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\SharkMenu.lnk"
+$programas = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs"
+$atalho = "$programas\SharkApps\SharkMenu.lnk"
+$solto = "$programas\SharkMenu.lnk" # onde ficava até a 0.5.0
 $silencioso = '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART'
 
 function Conferir([string] $oque, $resultado) {
@@ -48,19 +50,21 @@ $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 if (-not (Test-Path $run)) { New-Item $run | Out-Null }
 foreach ($nome in $antigos) {
     Set-ItemProperty $run $nome "`"C:\antigo\$nome.exe`" --bandeja"
-    New-Item -ItemType File -Force (Join-Path (Split-Path $atalho) "$nome.lnk") | Out-Null
+    New-Item -ItemType File -Force "$programas\$nome.lnk" | Out-Null
 }
 
+New-Item -ItemType File -Force $solto | Out-Null
 $registro = "$temporaria\instalacao.log"
 $processo = Start-Process $instalador -ArgumentList ($silencioso + '/TASKS=iniciar' + "/LOG=`"$registro`"") -PassThru -Wait
 if ($processo.ExitCode) { Get-Content $registro | Select-Object -Last 40 }
 Conferir "instalação terminou com código $($processo.ExitCode)" ($processo.ExitCode -eq 0)
 Conferir 'o executável é o de 64 bits do pacote' ((Get-FileHash $executavel).Hash -eq (Get-FileHash "$temporaria\sharkmenu.exe").Hash)
 Conferir 'licenças instaladas' ((Test-Path "$app\LICENSE.md") -and (Test-Path "$app\LICENCAS-DE-TERCEIROS.txt"))
-Conferir 'atalho no Menu Iniciar' (Test-Path $atalho)
+Conferir 'atalho no Menu Iniciar, na pasta SharkApps' (Test-Path $atalho)
+Conferir 'o atalho antigo saiu' (-not (Test-Path $solto))
 Conferir 'início com o Windows' ((InicioAutomatico) -eq "`"$executavel`" --bandeja")
 foreach ($nome in $antigos) {
-    $sobrou = (Test-Path (Join-Path (Split-Path $atalho) "$nome.lnk")) -or (Get-Item $run).GetValue($nome)
+    $sobrou = (Test-Path "$programas\$nome.lnk") -or (Get-Item $run).GetValue($nome)
     Conferir "nada ficou com o nome $nome" (-not $sobrou)
 }
 Conferir "Windows App Runtime: $(Runtime)" (Runtime)
@@ -79,7 +83,7 @@ $antes = @(Get-ChildItem $dados -Recurse -File).Count
 $processo = Start-Process "$app\unins000.exe" -ArgumentList $silencioso -PassThru -Wait
 Conferir "desinstalação terminou com código $($processo.ExitCode)" ($processo.ExitCode -eq 0)
 Conferir 'o programa foi fechado e removido' (Esperar 30 { $janela.HasExited -and -not (Test-Path $executavel) })
-Conferir 'atalho removido' (Esperar 10 { -not (Test-Path $atalho) })
+Conferir 'atalho e pasta removidos' (Esperar 10 { -not (Test-Path (Split-Path $atalho)) })
 Conferir 'início com o Windows removido' (-not (InicioAutomatico))
 Conferir 'as preferências ficaram' ((Test-Path $dados) -and @(Get-ChildItem $dados -Recurse -File).Count -eq $antes)
 

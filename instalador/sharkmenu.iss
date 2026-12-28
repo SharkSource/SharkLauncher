@@ -56,9 +56,11 @@ Type: files; Name: "{userprograms}\FinLauncher.lnk"
 Type: files; Name: "{userdesktop}\FinLauncher.lnk"
 Type: files; Name: "{userprograms}\SharkLauncher.lnk"
 Type: files; Name: "{userdesktop}\SharkLauncher.lnk"
+; Até a 0.5.0, o atalho ficava fora da pasta SharkApps.
+Type: files; Name: "{userprograms}\SharkMenu.lnk"
 
 [Icons]
-Name: "{userprograms}\SharkMenu"; Filename: "{app}\sharkmenu.exe"
+Name: "{userprograms}\SharkApps\SharkMenu"; Filename: "{app}\sharkmenu.exe"
 Name: "{userdesktop}\SharkMenu"; Filename: "{app}\sharkmenu.exe"; Tasks: area
 
 [Registry]
@@ -66,6 +68,10 @@ Name: "{userdesktop}\SharkMenu"; Filename: "{app}\sharkmenu.exe"; Tasks: area
 ; tenha sido ligada depois, por lá.
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "SharkMenu"; ValueData: """{app}\sharkmenu.exe"" --bandeja"; Tasks: iniciar
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "SharkMenu"; Flags: uninsdeletevalue dontcreatekey
+
+; Fica quando ainda há outro app nela.
+[UninstallDelete]
+Type: dirifempty; Name: "{userprograms}\SharkApps"
 
 [Run]
 Filename: "{app}\sharkmenu.exe"; Description: "Abrir o SharkMenu"; Flags: nowait postinstall skipifsilent
