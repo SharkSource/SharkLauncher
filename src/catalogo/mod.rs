@@ -236,7 +236,7 @@ mod testes {
 
     #[test]
     fn atalho_mantem_a_propria_pasta_de_trabalho() {
-        let pasta = std::env::temp_dir().join(format!("sharklauncher-lnk-{}", std::process::id()));
+        let pasta = std::env::temp_dir().join(format!("sharkmenu-lnk-{}", std::process::id()));
         std::fs::create_dir_all(&pasta).unwrap();
         let criar = |nome: &str| {
             let arquivo = pasta.join(nome);

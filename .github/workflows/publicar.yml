@@ -34,8 +34,8 @@ jobs:
           name: pacotes
           if-no-files-found: error
           path: |
-            target/pacotes/sharklauncher-*.zip
-            target/pacotes/sharklauncher-*.exe
+            target/pacotes/sharkmenu-*.zip
+            target/pacotes/sharkmenu-*.exe
             target/pacotes/SHA256SUMS.txt
 
   instalar:
@@ -77,9 +77,9 @@ jobs:
           versao="${GITHUB_REF_NAME#v}"
           cat > ../notas.md <<EOF
           ## Qual baixar
-          - **\`sharklauncher-$versao-instalador.exe\`**: recomendado. Escolhe entre 64 e 32 bits e baixa o Windows App Runtime, se faltar.
-          - **\`sharklauncher-$versao-x64.zip\`** e **\`sharklauncher-$versao-x86.zip\`**: sem instalação, para quem já tem o [Windows App Runtime](https://learn.microsoft.com/windows/apps/windows-app-sdk/downloads) 2.6.4 ou mais novo.
+          - **\`sharkmenu-$versao-instalador.exe\`**: recomendado. Escolhe entre 64 e 32 bits e baixa o Windows App Runtime, se faltar.
+          - **\`sharkmenu-$versao-x64.zip\`** e **\`sharkmenu-$versao-x86.zip\`**: sem instalação, para quem já tem o [Windows App Runtime](https://learn.microsoft.com/windows/apps/windows-app-sdk/downloads) 2.6.4 ou mais novo.
 
           O programa não tem assinatura digital, então o Windows pode exibir um aviso ao abri-lo pela primeira vez. As somas SHA-256 estão em \`SHA256SUMS.txt\`.
           EOF
-          gh release create "$GITHUB_REF_NAME" ./* --verify-tag --title "SharkLauncher $versao" --notes-file ../notas.md --generate-notes
+          gh release create "$GITHUB_REF_NAME" ./* --verify-tag --title "SharkMenu $versao" --notes-file ../notas.md --generate-notes

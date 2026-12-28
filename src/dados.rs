@@ -1,4 +1,4 @@
-//! Persistência em `%LOCALAPPDATA%\SharkLauncher`.
+//! Persistência em `%LOCALAPPDATA%\SharkMenu`.
 
 use crate::atalho::Atalho;
 use crate::catalogo::Item;
@@ -139,7 +139,7 @@ impl Usuario {
     }
 }
 
-const VARIAVEL: &str = "SHARKLAUNCHER_DADOS";
+const VARIAVEL: &str = "SHARKMENU_DADOS";
 
 pub fn em_pasta_alternativa() -> bool {
     std::env::var_os(VARIAVEL).is_some()
@@ -164,8 +164,8 @@ fn mover_dados(antiga: &Path, nova: &Path) {
 fn pasta() -> PathBuf {
     std::env::var_os(VARIAVEL)
         .map(PathBuf::from)
-        .or_else(|| Some(PathBuf::from(std::env::var_os("LOCALAPPDATA")?).join("SharkLauncher")))
-        .unwrap_or_else(|| std::env::temp_dir().join("SharkLauncher"))
+        .or_else(|| Some(PathBuf::from(std::env::var_os("LOCALAPPDATA")?).join("SharkMenu")))
+        .unwrap_or_else(|| std::env::temp_dir().join("SharkMenu"))
 }
 
 pub fn pasta_imagens() -> PathBuf {
@@ -310,7 +310,7 @@ struct Trava(Option<HANDLE>);
 impl Trava {
     fn obter() -> Self {
         unsafe {
-            let mutex = CreateMutexW(None, false, w!(r"Local\SharkLauncher.Dados")).ok();
+            let mutex = CreateMutexW(None, false, w!(r"Local\SharkMenu.Dados")).ok();
             if let Some(mutex) = mutex {
                 WaitForSingleObject(mutex, 2000);
             }
@@ -335,8 +335,7 @@ mod testes {
     use super::*;
 
     fn pasta_de_teste(nome: &str) -> PathBuf {
-        let pasta =
-            std::env::temp_dir().join(format!("sharklauncher-{nome}-{}", std::process::id()));
+        let pasta = std::env::temp_dir().join(format!("sharkmenu-{nome}-{}", std::process::id()));
         fs::create_dir_all(&pasta).unwrap();
         pasta
     }

@@ -374,7 +374,7 @@ fn menu(
     ));
     opcoes.push(MenuItem::separator("s3"));
     opcoes.push(if item.origem == Origem::Manual {
-        MenuItem::item("remover", "Remover do SharkLauncher")
+        MenuItem::item("remover", "Remover do SharkMenu")
     } else {
         MenuItem::item("ocultar", "Ocultar")
     });

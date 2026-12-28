@@ -14,7 +14,7 @@ New-Item -ItemType Directory $saida | Out-Null
 # O Rust embute nos executáveis os caminhos de quem compila, inclusive o nome do usuário. Um arquivo
 # de configuração se soma às opções do projeto; a variável RUSTFLAGS as substituiria.
 $cargo = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $HOME '.cargo' }
-$trocas = [ordered]@{ $cargo = 'cargo'; "$PWD" = 'sharklauncher'; (rustc --print sysroot) = 'rust' }
+$trocas = [ordered]@{ $cargo = 'cargo'; "$PWD" = 'sharkmenu'; (rustc --print sysroot) = 'rust' }
 $opcoes = $trocas.GetEnumerator() | ForEach-Object { "'--remap-path-prefix'"; "'$($_.Key)=$($_.Value)'" }
 $config = Join-Path $saida 'caminhos.toml'
 @"
@@ -32,8 +32,8 @@ foreach ($arquitetura in $alvos.Keys) {
 
     $pasta = Join-Path $saida $arquitetura
     New-Item -ItemType Directory $pasta | Out-Null
-    $executavel = Join-Path $pasta 'sharklauncher.exe'
-    Copy-Item "target\publicar\$alvo\release\sharklauncher.exe" $executavel
+    $executavel = Join-Path $pasta 'sharkmenu.exe'
+    Copy-Item "target\publicar\$alvo\release\sharkmenu.exe" $executavel
 
     $texto = [Text.Encoding]::Latin1.GetString([IO.File]::ReadAllBytes($executavel))
     foreach ($proibido in ':\Users\', "$PWD\") {
@@ -43,7 +43,7 @@ foreach ($arquitetura in $alvos.Keys) {
     }
 
     Copy-Item LICENSE.md, $licencas $pasta
-    Compress-Archive "$pasta\*" (Join-Path $saida "sharklauncher-$versao-$arquitetura.zip")
+    Compress-Archive "$pasta\*" (Join-Path $saida "sharkmenu-$versao-$arquitetura.zip")
 }
 
 $inno = (Get-Command iscc -ErrorAction SilentlyContinue).Source
@@ -52,14 +52,14 @@ if (-not $inno) {
         Where-Object { Test-Path $_ } | Select-Object -First 1
 }
 if ($inno) {
-    & $inno /Qp "/DVersao=$versao" "/DPacotes=$saida" instalador\sharklauncher.iss
+    & $inno /Qp "/DVersao=$versao" "/DPacotes=$saida" instalador\sharkmenu.iss
 } elseif ($env:CI) {
     throw 'O Inno Setup não foi encontrado.'
 } else {
     Write-Warning 'O Inno Setup não foi encontrado; o instalador não foi gerado.'
 }
 
-Get-ChildItem $saida -File | Where-Object Name -like "sharklauncher-$versao*" | Sort-Object Name |
+Get-ChildItem $saida -File | Where-Object Name -like "sharkmenu-$versao*" | Sort-Object Name |
     ForEach-Object { "$((Get-FileHash $_).Hash.ToLower())  $($_.Name)" } |
     Set-Content (Join-Path $saida 'SHA256SUMS.txt')
 Get-Content (Join-Path $saida 'SHA256SUMS.txt')

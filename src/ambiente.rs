@@ -1,6 +1,6 @@
 //! Variáveis de ambiente do usuário, como o Explorer as entrega aos programas que abre.
 //!
-//! Sem isto, tudo o que o SharkLauncher abre herdaria o ambiente de quem o iniciou: as variáveis de
+//! Sem isto, tudo o que o SharkMenu abre herdaria o ambiente de quem o iniciou: as variáveis de
 //! um terminal (um `NO_COLOR` tira as cores de outros programas) ou um `PATH` de dias atrás.
 
 use std::collections::HashSet;
@@ -12,8 +12,8 @@ use windows::Win32::Security::{TOKEN_DUPLICATE, TOKEN_QUERY};
 use windows::Win32::System::Environment::{CreateEnvironmentBlock, DestroyEnvironmentBlock};
 use windows::Win32::System::Threading::{GetCurrentProcess, OpenProcessToken};
 
-/// Variáveis do próprio SharkLauncher, que continuam valendo.
-const PROPRIAS: &str = "SHARKLAUNCHER_";
+/// Variáveis do próprio SharkMenu, que continuam valendo.
+const PROPRIAS: &str = "SHARKMENU_";
 
 /// Troca o ambiente deste processo pelo do usuário. Se o Windows não o fornecer, nada muda.
 pub fn renovar() {

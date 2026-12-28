@@ -84,7 +84,7 @@ impl Drop for Conexao {
 fn baixar() -> Result<Option<Vec<u8>>> {
     unsafe {
         let sessao = Conexao::nova(WinHttpOpen(
-            w!("SharkLauncher"),
+            w!("SharkMenu"),
             WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
             PCWSTR::null(),
             PCWSTR::null(),

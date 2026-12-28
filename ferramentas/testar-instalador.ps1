@@ -1,16 +1,16 @@
-# Instala, abre e desinstala o SharkLauncher de verdade, conferindo cada etapa.
+# Instala, abre e desinstala o SharkMenu de verdade, conferindo cada etapa.
 #
 # Feito para uma máquina descartável: no fim, o programa fica desinstalado.
 
 param([Parameter(Mandatory)] [string] $Pacotes)
 
 $ErrorActionPreference = 'Stop'
-if (-not $env:CI) { throw 'Este teste desinstala o SharkLauncher. Para rodá-lo mesmo assim, defina CI=true.' }
+if (-not $env:CI) { throw 'Este teste desinstala o SharkMenu. Para rodá-lo mesmo assim, defina CI=true.' }
 
-$app = "$env:LOCALAPPDATA\Programs\SharkLauncher"
-$dados = "$env:LOCALAPPDATA\SharkLauncher"
-$executavel = "$app\sharklauncher.exe"
-$atalho = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\SharkLauncher.lnk"
+$app = "$env:LOCALAPPDATA\Programs\SharkMenu"
+$dados = "$env:LOCALAPPDATA\SharkMenu"
+$executavel = "$app\sharkmenu.exe"
+$atalho = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\SharkMenu.lnk"
 $silencioso = '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART'
 
 function Conferir([string] $oque, $resultado) {
@@ -28,7 +28,7 @@ function Esperar([int] $segundos, [scriptblock] $condicao) {
 }
 
 function InicioAutomatico {
-    (Get-Item 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run').GetValue('SharkLauncher')
+    (Get-Item 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run').GetValue('SharkMenu')
 }
 
 function Runtime {
@@ -36,34 +36,39 @@ function Runtime {
         Where-Object PSChildName -like 'Microsoft.WindowsAppRuntime.2_*_x64__*' | ForEach-Object PSChildName
 }
 
-$instalador = (Get-Item "$Pacotes\sharklauncher-*-instalador.exe").FullName
-$zip = (Get-Item "$Pacotes\sharklauncher-*-x64.zip").FullName
-$temporaria = Join-Path ([IO.Path]::GetTempPath()) "sharklauncher-teste-$PID"
+$instalador = (Get-Item "$Pacotes\sharkmenu-*-instalador.exe").FullName
+$zip = (Get-Item "$Pacotes\sharkmenu-*-x64.zip").FullName
+$temporaria = Join-Path ([IO.Path]::GetTempPath()) "sharkmenu-teste-$PID"
 Expand-Archive $zip $temporaria
 Write-Host "Windows App Runtime antes: $((Runtime) ?? 'ausente')"
 
-# O que uma instalação antiga, com o nome FinLauncher, deixa para a nova trocar.
+# O que as instalações antigas, com os nomes FinLauncher e SharkLauncher, deixam para a nova trocar.
+$antigos = 'FinLauncher', 'SharkLauncher'
 $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
-$atalhoAntigo = Join-Path (Split-Path $atalho) 'FinLauncher.lnk'
 if (-not (Test-Path $run)) { New-Item $run | Out-Null }
-Set-ItemProperty $run FinLauncher '"C:\antigo\finlauncher.exe" --bandeja'
-New-Item -ItemType File -Force $atalhoAntigo | Out-Null
+foreach ($nome in $antigos) {
+    Set-ItemProperty $run $nome "`"C:\antigo\$nome.exe`" --bandeja"
+    New-Item -ItemType File -Force (Join-Path (Split-Path $atalho) "$nome.lnk") | Out-Null
+}
 
 $registro = "$temporaria\instalacao.log"
 $processo = Start-Process $instalador -ArgumentList ($silencioso + '/TASKS=iniciar' + "/LOG=`"$registro`"") -PassThru -Wait
 if ($processo.ExitCode) { Get-Content $registro | Select-Object -Last 40 }
 Conferir "instalação terminou com código $($processo.ExitCode)" ($processo.ExitCode -eq 0)
-Conferir 'o executável é o de 64 bits do pacote' ((Get-FileHash $executavel).Hash -eq (Get-FileHash "$temporaria\sharklauncher.exe").Hash)
+Conferir 'o executável é o de 64 bits do pacote' ((Get-FileHash $executavel).Hash -eq (Get-FileHash "$temporaria\sharkmenu.exe").Hash)
 Conferir 'licenças instaladas' ((Test-Path "$app\LICENSE.md") -and (Test-Path "$app\LICENCAS-DE-TERCEIROS.txt"))
 Conferir 'atalho no Menu Iniciar' (Test-Path $atalho)
 Conferir 'início com o Windows' ((InicioAutomatico) -eq "`"$executavel`" --bandeja")
-Conferir 'nada ficou com o nome antigo' (-not (Test-Path $atalhoAntigo) -and -not (Get-Item $run).GetValue('FinLauncher'))
+foreach ($nome in $antigos) {
+    $sobrou = (Test-Path (Join-Path (Split-Path $atalho) "$nome.lnk")) -or (Get-Item $run).GetValue($nome)
+    Conferir "nada ficou com o nome $nome" (-not $sobrou)
+}
 Conferir "Windows App Runtime: $(Runtime)" (Runtime)
 
 # A janela só aparece se o executável encontrar o runtime.
-$env:SHARKLAUNCHER_DADOS = "$temporaria\dados"
+$env:SHARKMENU_DADOS = "$temporaria\dados"
 $janela = Start-Process $executavel -ArgumentList '--ui=biblioteca' -PassThru
-$env:SHARKLAUNCHER_DADOS = $null
+$env:SHARKMENU_DADOS = $null
 $apareceu = Esperar 60 { $janela.Refresh(); $janela.HasExited -or $janela.MainWindowHandle -ne 0 }
 Conferir 'a biblioteca abriu' ($apareceu -and -not $janela.HasExited)
 

@@ -1,4 +1,4 @@
-﻿; Instalador do SharkLauncher (Inno Setup 6), gerado por ferramentas\empacotar.ps1.
+﻿; Instalador do SharkMenu (Inno Setup 6), gerado por ferramentas\empacotar.ps1.
 ;
 ; Instala só para o usuário atual, sem pedir administrador, e escolhe sozinho entre 64 e 32 bits.
 ; Se faltar o Windows App Runtime, baixa o instalador oficial da Microsoft.
@@ -12,13 +12,13 @@
 
 [Setup]
 AppId={{6C0B2B0E-5D0B-4B43-9C39-2B5E8F2E7A41}
-AppName=SharkLauncher
+AppName=SharkMenu
 AppVersion={#Versao}
 AppPublisher=SharkSource
 AppPublisherURL=https://github.com/SharkSource/SharkLauncher
 AppSupportURL=https://github.com/SharkSource/SharkLauncher/issues
 VersionInfoVersion={#Versao}
-DefaultDirName={localappdata}\Programs\SharkLauncher
+DefaultDirName={localappdata}\Programs\SharkMenu
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 MinVersion=10.0.17763
@@ -26,10 +26,10 @@ ArchitecturesInstallIn64BitMode=x64compatible
 ; Quem fecha o programa é EncerrarPrograma: o residente não tem janela para o Windows fechar.
 CloseApplications=no
 OutputDir={#Pacotes}
-OutputBaseFilename=sharklauncher-{#Versao}-instalador
-SetupIconFile=..\assets\sharklauncher.ico
-UninstallDisplayIcon={app}\sharklauncher.exe
-UninstallDisplayName=SharkLauncher
+OutputBaseFilename=sharkmenu-{#Versao}-instalador
+SetupIconFile=..\assets\sharkmenu.ico
+UninstallDisplayIcon={app}\sharkmenu.exe
+UninstallDisplayName=SharkMenu
 WizardStyle=modern
 Compression=lzma2/max
 SolidCompression=yes
@@ -42,30 +42,33 @@ Name: "iniciar"; Description: "Iniciar com o Windows, para o atalho da busca est
 Name: "area"; Description: "Criar um atalho na área de trabalho"; Flags: unchecked
 
 [Files]
-Source: "{#Pacotes}\x64\sharklauncher.exe"; DestDir: "{app}"; Check: EmX64; Flags: ignoreversion
-Source: "{#Pacotes}\x86\sharklauncher.exe"; DestDir: "{app}"; Check: not EmX64; Flags: ignoreversion
+Source: "{#Pacotes}\x64\sharkmenu.exe"; DestDir: "{app}"; Check: EmX64; Flags: ignoreversion
+Source: "{#Pacotes}\x86\sharkmenu.exe"; DestDir: "{app}"; Check: not EmX64; Flags: ignoreversion
 Source: "{#Pacotes}\LICENCAS-DE-TERCEIROS.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\LICENSE.md"; DestDir: "{app}"; Flags: ignoreversion
 
-; Até a 0.3.0, o programa se chamava FinLauncher. O AppId é o mesmo, então a versão nova entra na
-; pasta em que a antiga estava.
+; O programa se chamava FinLauncher até a 0.3.0 e SharkLauncher até a 0.4.0. O AppId é o mesmo,
+; então a versão nova entra na pasta em que a antiga estava.
 [InstallDelete]
 Type: files; Name: "{app}\finlauncher.exe"
+Type: files; Name: "{app}\sharklauncher.exe"
 Type: files; Name: "{userprograms}\FinLauncher.lnk"
 Type: files; Name: "{userdesktop}\FinLauncher.lnk"
+Type: files; Name: "{userprograms}\SharkLauncher.lnk"
+Type: files; Name: "{userdesktop}\SharkLauncher.lnk"
 
 [Icons]
-Name: "{userprograms}\SharkLauncher"; Filename: "{app}\sharklauncher.exe"
-Name: "{userdesktop}\SharkLauncher"; Filename: "{app}\sharklauncher.exe"; Tasks: area
+Name: "{userprograms}\SharkMenu"; Filename: "{app}\sharkmenu.exe"
+Name: "{userdesktop}\SharkMenu"; Filename: "{app}\sharkmenu.exe"; Tasks: area
 
 [Registry]
 ; O mesmo valor que a opção dos Ajustes grava. A segunda linha só garante a remoção, caso a opção
 ; tenha sido ligada depois, por lá.
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "SharkLauncher"; ValueData: """{app}\sharklauncher.exe"" --bandeja"; Tasks: iniciar
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "SharkLauncher"; Flags: uninsdeletevalue dontcreatekey
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "SharkMenu"; ValueData: """{app}\sharkmenu.exe"" --bandeja"; Tasks: iniciar
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "SharkMenu"; Flags: uninsdeletevalue dontcreatekey
 
 [Run]
-Filename: "{app}\sharklauncher.exe"; Description: "Abrir o SharkLauncher"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\sharkmenu.exe"; Description: "Abrir o SharkMenu"; Flags: nowait postinstall skipifsilent
 
 [Code]
 const
@@ -126,12 +129,12 @@ procedure EncerrarPrograma;
 var
   Codigo: Integer;
 begin
-  Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /IM sharklauncher.exe /IM finlauncher.exe', '', SW_HIDE, ewWaitUntilTerminated, Codigo);
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /IM sharkmenu.exe /IM sharklauncher.exe /IM finlauncher.exe', '', SW_HIDE, ewWaitUntilTerminated, Codigo);
 end;
 
 procedure InitializeWizard;
 begin
-  PaginaDeDownload := CreateDownloadPage('Windows App Runtime', 'Baixando da Microsoft um componente de que o SharkLauncher precisa (cerca de 120 MB).', nil);
+  PaginaDeDownload := CreateDownloadPage('Windows App Runtime', 'Baixando da Microsoft um componente de que o SharkMenu precisa (cerca de 120 MB).', nil);
 end;
 
 function InstalarRuntime: String;
@@ -170,13 +173,22 @@ begin
     EncerrarPrograma;
 end;
 
-{ Quem ligou o início com o Windows no FinLauncher continua com ele. }
+{ Quem ligou o início com o Windows com um nome antigo continua com ele. }
+procedure TrazerInicio(Nome: String);
+begin
+  if RegValueExists(HKCU, InicioAutomatico, Nome) then
+  begin
+    RegWriteStringValue(HKCU, InicioAutomatico, 'SharkMenu', ExpandConstant('"{app}\sharkmenu.exe" --bandeja'));
+    RegDeleteValue(HKCU, InicioAutomatico, Nome);
+  end;
+end;
+
 procedure CurStepChanged(Etapa: TSetupStep);
 begin
-  if (Etapa = ssPostInstall) and RegValueExists(HKCU, InicioAutomatico, 'FinLauncher') then
+  if Etapa = ssPostInstall then
   begin
-    RegWriteStringValue(HKCU, InicioAutomatico, 'SharkLauncher', ExpandConstant('"{app}\sharklauncher.exe" --bandeja'));
-    RegDeleteValue(HKCU, InicioAutomatico, 'FinLauncher');
+    TrazerInicio('SharkLauncher');
+    TrazerInicio('FinLauncher');
   end;
 end;
 
@@ -188,8 +200,8 @@ begin
     EncerrarPrograma;
   if Etapa = usPostUninstall then
   begin
-    Dados := ExpandConstant('{localappdata}\SharkLauncher');
-    if DirExists(Dados) and (SuppressibleMsgBox('Apagar também os favoritos, as categorias e as preferências do SharkLauncher?', mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES) then
+    Dados := ExpandConstant('{localappdata}\SharkMenu');
+    if DirExists(Dados) and (SuppressibleMsgBox('Apagar também os favoritos, as categorias e as preferências do SharkMenu?', mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES) then
       DelTree(Dados, True, True, True);
   end;
 end;
