@@ -1,6 +1,6 @@
 [package]
 name = "sharkmenu"
-version = "0.6.0"
+version = "1.0.0"
 edition = "2024"
 rust-version = "1.95"
 description = "Lançador leve de apps, jogos e atalhos para Windows"
@@ -18,6 +18,9 @@ windows-registry = "0.101"
 [dependencies.windows]
 version = "0.101"
 features = [
+    "ApplicationModel",
+    "ApplicationModel_Activation",
+    "Foundation",
     "Win32_Foundation",
     "Win32_Graphics_Dwm",
     "Win32_Graphics_Gdi",
@@ -26,6 +29,7 @@ features = [
     "Win32_Security",
     "Win32_Storage_EnhancedStorage",
     "Win32_Storage_FileSystem",
+    "Win32_Storage_Packaging_Appx",
     "Win32_System_Com",
     "Win32_System_Com_StructuredStorage",
     "Win32_System_DataExchange",
@@ -49,6 +53,7 @@ features = [
 ]
 
 [build-dependencies]
+windows-reactor-setup = "0.101"
 winresource = "0.1"
 
 [profile.release]

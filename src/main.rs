@@ -50,6 +50,7 @@ fn main() {
         },
         Some("--bandeja") => residente::executar(None),
         Some("--busca") => residente::executar(Some(Tela::Busca)),
+        None if inicializacao::pelo_windows() => residente::executar(None),
         _ => residente::executar(Some(Tela::Biblioteca)),
     }
 }

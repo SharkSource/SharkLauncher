@@ -67,17 +67,26 @@ pub fn ver(
                             .content("Recarregar"),
                     ),
                     grupo("Sobre", 16.0),
-                    cartao(
-                        "Atualizar sozinho",
-                        atualizacao::explicacao(),
-                        alternador(
-                            usuario.atualizar && atualizacao::instalado(),
-                            "Atualizar sozinho",
-                        )
-                        .is_enabled(atualizacao::instalado())
-                        .on_toggled(context.callback(Mensagem::AtualizarSozinho)),
-                    ),
-                    versao(estado, context),
+                    if atualizacao::da_loja() {
+                        versao(estado, context)
+                    } else {
+                        StackPanel::new()
+                            .spacing(8.0)
+                            .children((
+                                cartao(
+                                    "Atualizar sozinho",
+                                    atualizacao::explicacao(),
+                                    alternador(
+                                        usuario.atualizar && atualizacao::instalado(),
+                                        "Atualizar sozinho",
+                                    )
+                                    .is_enabled(atualizacao::instalado())
+                                    .on_toggled(context.callback(Mensagem::AtualizarSozinho)),
+                                ),
+                                versao(estado, context),
+                            ))
+                            .into()
+                    },
                 )),
         )
         .into()

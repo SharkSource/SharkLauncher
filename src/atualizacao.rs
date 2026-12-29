@@ -18,7 +18,8 @@ use std::process::{Command, Stdio};
 use std::time::Duration;
 use std::{env, fs, thread};
 use windows::Win32::Foundation::{
-    CloseHandle, ERROR_ALREADY_EXISTS, GetLastError, HANDLE, WAIT_OBJECT_0,
+    APPMODEL_ERROR_NO_PACKAGE, CloseHandle, ERROR_ALREADY_EXISTS, GetLastError, HANDLE,
+    WAIT_OBJECT_0,
 };
 use windows::Win32::Networking::WinHttp::{
     WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_FLAG_SECURE, WINHTTP_QUERY_FLAG_NUMBER,
@@ -26,6 +27,7 @@ use windows::Win32::Networking::WinHttp::{
     WinHttpQueryHeaders, WinHttpReadData, WinHttpReceiveResponse, WinHttpSendRequest,
     WinHttpSetTimeouts,
 };
+use windows::Win32::Storage::Packaging::Appx::GetCurrentPackageFullName;
 use windows::Win32::System::Diagnostics::ToolHelp::{
     CreateToolhelp32Snapshot, PROCESSENTRY32W, Process32FirstW, Process32NextW, TH32CS_SNAPPROCESS,
 };
@@ -71,6 +73,7 @@ const ESPERA: u32 = 60_000;
 /* ---------- Igual em todos ---------- */
 
 pub const ATUAL: &str = env!("CARGO_PKG_VERSION");
+const PRIVACIDADE: &str = "https://www.sharkapps.workers.dev/privacidade";
 const ARGUMENTO: &str = "--atualizar";
 const TAMANHO_MAXIMO: u64 = 500 * 1024 * 1024;
 const DIA: Duration = Duration::from_secs(24 * 60 * 60);
@@ -84,6 +87,9 @@ const TENTATIVAS: u8 = 3;
 /// A primeira coisa do `main`. `true` quando este processo não deve abrir janela: ou é o ajudante da atualização, ou o
 /// app está sendo trocado neste instante e o instalador vai abri-lo em seguida.
 pub fn comecar() -> bool {
+    if da_loja() {
+        return false;
+    }
     if env::args_os().nth(1).is_some_and(|a| a == ARGUMENTO) {
         if let Err(e) = atualizar_sozinho() {
             eprintln!("a atualização não foi feita: {e}");
@@ -122,6 +128,12 @@ fn executar(programa: &Path, argumentos: &[&str]) -> io::Result<()> {
         .stderr(Stdio::null())
         .spawn()
         .map(|_| ())
+}
+
+/// Se é a cópia da Microsoft Store. Quem a atualiza é a própria loja.
+pub fn da_loja() -> bool {
+    // SAFETY: sem lugar para o nome, a função só responde se o processo é de um pacote.
+    unsafe { GetCurrentPackageFullName(&mut 0, None) != APPMODEL_ERROR_NO_PACKAGE }
 }
 
 /// Só a cópia posta pelo instalador se atualiza; a do zip e a de desenvolvimento, não.
@@ -547,6 +559,7 @@ impl Estado {
 
     pub fn botao(&self) -> &'static str {
         match self {
+            _ if da_loja() => "Privacidade",
             Self::Nova(n) if n.instalavel() => "Atualizar agora",
             Self::Nova(_) => "Abrir a página",
             _ => "Procurar atualização",
@@ -563,6 +576,10 @@ impl Estado {
     /// O clique no botão. Devolve o novo estado; os seguintes chegam por `avisar`, de outra thread.
     pub fn agir(&self, avisar: impl Fn(Self) + Send + 'static) -> Self {
         match self.clone() {
+            e if da_loja() => {
+                _ = executar(Path::new("explorer.exe"), &[PRIVACIDADE]);
+                e
+            }
             e if e.ocupado() => e,
             Self::Nova(n) if n.instalavel() => {
                 let nova = n.clone();
