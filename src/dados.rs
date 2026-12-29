@@ -55,6 +55,8 @@ const MAXIMO_DE_ARQUIVOS: usize = 200;
 pub struct Usuario {
     pub atalho: Atalho,
     pub fechar_ao_abrir: bool,
+    /// Procurar versão nova uma vez por dia e instalar com o PC parado.
+    pub atualizar: bool,
     pub ordem: Ordem,
     pub exibicao: Exibicao,
     pub janela: Option<Janela>,
@@ -75,6 +77,7 @@ impl Default for Usuario {
         Self {
             atalho: Atalho::default(),
             fechar_ao_abrir: true,
+            atualizar: true,
             ordem: Ordem::default(),
             exibicao: Exibicao::default(),
             janela: None,
@@ -161,7 +164,7 @@ fn mover_dados(antiga: &Path, nova: &Path) {
     }
 }
 
-fn pasta() -> PathBuf {
+pub fn pasta() -> PathBuf {
     std::env::var_os(VARIAVEL)
         .map(PathBuf::from)
         .or_else(|| Some(PathBuf::from(std::env::var_os("LOCALAPPDATA")?).join("SharkMenu")))

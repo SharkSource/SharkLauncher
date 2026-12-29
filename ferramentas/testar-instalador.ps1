@@ -76,16 +76,40 @@ $env:SHARKMENU_DADOS = $null
 $apareceu = Esperar 60 { $janela.Refresh(); $janela.HasExited -or $janela.MainWindowHandle -ne 0 }
 Conferir 'a biblioteca abriu' ($apareceu -and -not $janela.HasExited)
 
+# O que "Atualizar agora" faz: instala por cima com o app aberto e o abre de novo.
+# Sem -Wait, que esperaria também o app reaberto, e ele não fecha.
+$processo = Start-Process $instalador -ArgumentList '/SILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/ABRIR=1' -PassThru
+$null = $processo.Handle # sem isto, o código de saída se perde
+Conferir 'a atualização terminou' ($processo.WaitForExit(180000))
+Conferir "atualização terminou com código $($processo.ExitCode)" ($processo.ExitCode -eq 0)
+Conferir 'a versão antiga foi fechada' (Esperar 10 { $janela.HasExited })
+$aberto = { Get-Process sharkmenu -ErrorAction SilentlyContinue | Where-Object MainWindowHandle -ne 0 | Select-Object -First 1 }
+Conferir 'o app abriu de novo sozinho' (Esperar 60 { & $aberto })
+
+# A que entra sozinha deixa só o residente, como estava.
+$processo = Start-Process $instalador -ArgumentList ($silencioso + '/ABRIR=bandeja') -PassThru
+$null = $processo.Handle
+Conferir 'a atualização sozinha terminou' ($processo.WaitForExit(180000))
+Conferir "atualização sozinha terminou com código $($processo.ExitCode)" ($processo.ExitCode -eq 0)
+Conferir 'o app voltou' (Esperar 30 { Get-Process sharkmenu -ErrorAction SilentlyContinue })
+Start-Sleep -Seconds 8
+Conferir 'e ficou perto do relógio, sem janela' ((Get-Process sharkmenu -ErrorAction SilentlyContinue) -and -not (& $aberto))
+Conferir 'o aviso da troca saiu' (-not (Test-Path "$dados\atualizacao\instalando"))
+$janela = Get-Process sharkmenu | Select-Object -First 1
+
 # Continua aberta de propósito: o desinstalador precisa fechá-la.
 $criada = -not (Test-Path $dados)
 New-Item -ItemType Directory -Force $dados | Out-Null
-$antes = @(Get-ChildItem $dados -Recurse -File).Count
+# O que a atualização baixou não conta: sai junto com o programa.
+$contar = { @(Get-ChildItem $dados -Recurse -File | Where-Object FullName -NotLike "$dados\atualizacao\*").Count }
+$antes = & $contar
 $processo = Start-Process "$app\unins000.exe" -ArgumentList $silencioso -PassThru -Wait
 Conferir "desinstalação terminou com código $($processo.ExitCode)" ($processo.ExitCode -eq 0)
 Conferir 'o programa foi fechado e removido' (Esperar 30 { $janela.HasExited -and -not (Test-Path $executavel) })
 Conferir 'atalho e pasta removidos' (Esperar 10 { -not (Test-Path (Split-Path $atalho)) })
 Conferir 'início com o Windows removido' (-not (InicioAutomatico))
-Conferir 'as preferências ficaram' ((Test-Path $dados) -and @(Get-ChildItem $dados -Recurse -File).Count -eq $antes)
+Conferir 'as preferências ficaram' ((Test-Path $dados) -and (& $contar) -ge $antes)
+Conferir 'o instalador baixado saiu' (-not (Test-Path "$dados\atualizacao"))
 
 if ($criada) { Remove-Item $dados -Recurse -Force }
 Remove-Item $temporaria -Recurse -Force

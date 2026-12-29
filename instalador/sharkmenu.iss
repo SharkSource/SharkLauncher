@@ -72,9 +72,12 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: 
 ; Fica quando ainda há outro app nela.
 [UninstallDelete]
 Type: dirifempty; Name: "{userprograms}\SharkApps"
+; O instalador que a atualização baixou.
+Type: filesandordirs; Name: "{localappdata}\SharkMenu\atualizacao"
 
 [Run]
 Filename: "{app}\sharkmenu.exe"; Description: "Abrir o SharkMenu"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\sharkmenu.exe"; Parameters: "{code:OQueAbrir}"; Flags: nowait skipifnotsilent; Check: PediuParaAbrir
 
 [Code]
 const
@@ -130,6 +133,37 @@ begin
   end;
 end;
 
+{ O app aberto no meio da troca vê o aviso "instalando", deixa em "reabrir" o que era para abrir e sai;
+  veja src\atualizacao.rs. }
+function Atualizacao(Nome: String): String;
+begin
+  Result := ExpandConstant('{localappdata}\SharkMenu\atualizacao\') + Nome;
+end;
+
+function PediuParaAbrir: Boolean;
+begin
+  DeleteFile(Atualizacao('instalando'));
+  Result := (ExpandConstant('{param:ABRIR|0}') <> '0') or FileExists(Atualizacao('reabrir'));
+end;
+
+function OQueAbrir(Parametro: String): String;
+var
+  Texto: AnsiString;
+begin
+  Result := '';
+  if ExpandConstant('{param:ABRIR|0}') = 'bandeja' then
+    Result := '--bandeja'
+  else if LoadStringFromFile(Atualizacao('reabrir'), Texto) then
+    Result := UTF8Decode(Texto);
+  DeleteFile(Atualizacao('reabrir'));
+end;
+
+procedure DeinitializeSetup;
+begin
+  DeleteFile(Atualizacao('instalando'));
+  DeleteFile(Atualizacao('reabrir'));
+end;
+
 { O residente e as janelas são processos deste usuário; não há nada por salvar neles. }
 procedure EncerrarPrograma;
 var
@@ -176,7 +210,12 @@ begin
   if Result <> '' then
     Result := Result + #13#10#13#10 + 'Instale-o por ' + PaginaDoRuntime + ' e abra este instalador de novo.'
   else
+  begin
     EncerrarPrograma;
+    DeleteFile(Atualizacao('reabrir'));
+    ForceDirectories(Atualizacao(''));
+    SaveStringToFile(Atualizacao('instalando'), '', False);
+  end;
 end;
 
 { Quem ligou o início com o Windows com um nome antigo continua com ele. }

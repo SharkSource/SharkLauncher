@@ -1,13 +1,13 @@
 use super::biblioteca::{Biblioteca, Mensagem};
 use crate::atalho::Atalho;
-use crate::atualizacao::{self, Situacao};
+use crate::atualizacao::{self, Estado};
 use crate::dados::Usuario;
 use windows_reactor::*;
 
 pub fn ver(
     usuario: &Usuario,
     inicia_com_windows: bool,
-    situacao: &Situacao,
+    estado: &Estado,
     largura: f64,
     context: &ViewContext<Biblioteca>,
 ) -> View {
@@ -67,31 +67,32 @@ pub fn ver(
                             .content("Recarregar"),
                     ),
                     grupo("Sobre", 16.0),
-                    versao(situacao, context),
+                    cartao(
+                        "Atualizar sozinho",
+                        atualizacao::explicacao(),
+                        alternador(
+                            usuario.atualizar && atualizacao::instalado(),
+                            "Atualizar sozinho",
+                        )
+                        .is_enabled(atualizacao::instalado())
+                        .on_toggled(context.callback(Mensagem::AtualizarSozinho)),
+                    ),
+                    versao(estado, context),
                 )),
         )
         .into()
 }
 
-fn versao(situacao: &Situacao, context: &ViewContext<Biblioteca>) -> View {
-    let descricao = match situacao {
-        Situacao::Desconhecida => "Consulta o GitHub só quando você pedir".to_owned(),
-        Situacao::Verificando => "Verificando…".to_owned(),
-        Situacao::EmDia => "Você já tem a versão mais recente".to_owned(),
-        Situacao::Nova(versao) => format!("A versão {versao} está disponível"),
-        Situacao::Falhou => "Não foi possível verificar. Confira a conexão e tente de novo".into(),
-    };
-    let (acao, rotulo) = match situacao {
-        Situacao::Nova(_) => (Mensagem::BaixarAtualizacao, "Abrir a página"),
-        _ => (Mensagem::VerificarAtualizacao, "Verificar atualizações"),
-    };
+fn versao(estado: &Estado, context: &ViewContext<Biblioteca>) -> View {
     cartao(
         &format!("SharkMenu {}", atualizacao::ATUAL),
-        descricao,
+        estado
+            .texto()
+            .unwrap_or_else(|| "Lançador de apps, jogos e arquivos".to_owned()),
         Button::new()
-            .is_enabled(*situacao != Situacao::Verificando)
-            .on_click(context.message(acao))
-            .content(rotulo),
+            .is_enabled(!estado.ocupado())
+            .on_click(context.message(Mensagem::Atualizar))
+            .content(estado.botao()),
     )
 }
 

@@ -1,7 +1,7 @@
 use super::ajustes;
 use super::ladrilho::{Acao, ESPACO, Entrada, Fileira, Formato, Ladrilho, Linha};
 use crate::atalho::Atalho;
-use crate::atualizacao::{self, Situacao};
+use crate::atualizacao::Estado;
 use crate::catalogo::{self, Item, Origem};
 use crate::categoria::{self, Categoria};
 use crate::dados::{self, Exibicao, Janela, Usuario};
@@ -122,7 +122,9 @@ pub enum Mensagem {
     LimparFiltro,
     Tamanho(WindowSize),
     Agir((String, Acao)),
-    Varrer { refazer: bool },
+    Varrer {
+        refazer: bool,
+    },
     Varrido(Vec<Item>),
     Soltar(DroppedData),
     Adicionar,
@@ -140,9 +142,10 @@ pub enum Mensagem {
     IniciarComWindows(bool),
     FecharAoAbrir(bool),
     RestaurarOcultos,
-    VerificarAtualizacao,
-    Atualizacao(Situacao),
-    BaixarAtualizacao,
+    /// O botão da atualização, que procura, baixa ou abre a página.
+    Atualizar,
+    Atualizacao(Estado),
+    AtualizarSozinho(bool),
     FecharAviso,
 }
 
@@ -174,7 +177,7 @@ pub struct Biblioteca {
     dialogo: Option<Dialogo>,
     aviso: Option<String>,
     inicia_com_windows: bool,
-    atualizacao: Situacao,
+    atualizacao: Estado,
     campo_busca: ElementRef<TextBox>,
     posicao_inicial: Option<WindowPlacement>,
 }
@@ -216,7 +219,7 @@ impl Component for Biblioteca {
             dialogo: None,
             aviso: None,
             inicia_com_windows: inicializacao::ativa(),
-            atualizacao: Situacao::default(),
+            atualizacao: Estado::default(),
             campo_busca: ElementRef::new(),
             posicao_inicial,
         };
@@ -373,17 +376,16 @@ impl Component for Biblioteca {
                 self.aviso = (!residente::recarregar_atalho())
                     .then(|| format!("{} já está em uso por outro programa.", atalho.rotulo()));
             }
-            Mensagem::VerificarAtualizacao => {
-                if self.atualizacao != Situacao::Verificando {
-                    self.atualizacao = Situacao::Verificando;
-                    context.spawn_background(|_| Mensagem::Atualizacao(atualizacao::verificar()));
-                }
+            Mensagem::Atualizar => {
+                let envio = context.completion();
+                self.atualizacao = self.atualizacao.agir(move |estado| {
+                    _ = envio.clone().complete(Mensagem::Atualizacao(estado));
+                });
             }
-            Mensagem::Atualizacao(situacao) => self.atualizacao = situacao,
-            Mensagem::BaixarAtualizacao => {
-                if let Err(erro) = abrir::executar(abrir::verbo(false), atualizacao::PAGINA, "", "")
-                {
-                    self.aviso = Some(erro.message());
+            Mensagem::Atualizacao(estado) => self.atualizacao = estado,
+            Mensagem::AtualizarSozinho(sim) => {
+                if sim != self.usuario.atualizar {
+                    self.usuario = dados::alterar(|usuario| usuario.atualizar = sim);
                 }
             }
             Mensagem::Ordem(indice) => {

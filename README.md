@@ -24,8 +24,10 @@ Na página da versão, baixe um destes arquivos:
 Requer o Windows 10 1809 ou mais novo. O programa não tem assinatura digital, então o Windows pode
 exibir um aviso na primeira vez. As somas SHA-256 acompanham cada versão.
 
-Para atualizar, abra *Ajustes*, clique em *Verificar atualizações* e rode o instalador novo. Os
-favoritos e as preferências são mantidos, inclusive os dos nomes antigos do programa: FinLauncher, até a
+O SharkMenu se atualiza sozinho: procura a versão nova no GitHub uma vez por dia, confere a soma do
+que baixou e instala com o PC parado e nenhuma janela dele aberta. Dá para desligar em *Ajustes*,
+que também tem o botão para atualizar na hora. A cópia do zip não se atualiza sozinha. Os favoritos
+e as preferências são mantidos, inclusive os dos nomes antigos do programa: FinLauncher, até a
 versão 0.3.0, e SharkLauncher, até a 0.4.0.
 
 ## Busca rápida
@@ -75,8 +77,8 @@ Os dados ficam só no computador, em `%LOCALAPPDATA%\SharkMenu`: preferências, 
 uso, a lista de apps e seus ícones, as listas de nomes de arquivos e os caminhos dos 200 últimos
 abertos pela busca. Os comandos e as pesquisas que você digita não são gravados.
 
-O SharkMenu só acessa a internet quando você clica em *Verificar atualizações*. As pesquisas no
-Google são abertas pelo navegador.
+O SharkMenu só acessa a internet para se atualizar: pergunta ao GitHub qual é a versão mais recente e
+baixa o instalador. As pesquisas no Google são abertas pelo navegador.
 
 ## Como fica leve
 
@@ -138,7 +140,7 @@ A variável `SHARKMENU_DADOS` aponta outra pasta para os dados, útil em testes.
   Windows e Google
 - `src/imagens.rs`: extração e redução de ícones e capas
 - `src/dados.rs`: preferências e cache
-- `src/atualizacao.rs`: consulta à versão mais recente
+- `src/atualizacao.rs`: atualização automática
 - `instalador/`, `ferramentas/` e `.github/workflows/`: instalador, empacotamento e automação
 
 ## Licença

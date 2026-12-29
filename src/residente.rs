@@ -1,9 +1,9 @@
 //! Processo residente: ícone na bandeja e atalho global.
 //!
-//! Fica bloqueado em `GetMessageW`, sem timers nem threads, e só cria o processo da interface
-//! quando alguém pede.
+//! Fica bloqueado em `GetMessageW`, sem timers, e só cria o processo da interface quando alguém
+//! pede. A outra thread só acorda de seis em seis horas, para a atualização.
 
-use crate::{dados, nome_antigo};
+use crate::{atualizacao, dados, nome_antigo};
 use std::cell::{Cell, RefCell};
 use std::process::{Child, Command};
 use windows::Win32::Foundation::{
@@ -69,6 +69,7 @@ pub fn executar(tela: Option<Tela>) {
             return;
         }
         nome_antigo::migrar();
+        atualizacao::vigiar();
         let _ = SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
 
         let modulo = GetModuleHandleW(None).unwrap_or_default();

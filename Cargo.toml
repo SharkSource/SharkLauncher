@@ -1,6 +1,6 @@
 [package]
 name = "sharkmenu"
-version = "0.5.1"
+version = "0.6.0"
 edition = "2024"
 rust-version = "1.95"
 description = "Lançador leve de apps, jogos e atalhos para Windows"
@@ -10,6 +10,8 @@ publish = false
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+# A soma do instalador baixado; veja src/atualizacao.rs
+sha2 = "0.10"
 windows-reactor = "0.101"
 windows-registry = "0.101"
 
@@ -28,6 +30,7 @@ features = [
     "Win32_System_Com_StructuredStorage",
     "Win32_System_DataExchange",
     "Win32_System_Diagnostics_Debug",
+    "Win32_System_Diagnostics_ToolHelp",
     "Win32_System_Environment",
     "Win32_System_LibraryLoader",
     "Win32_System_Memory",
@@ -35,6 +38,7 @@ features = [
     "Win32_System_Power",
     "Win32_System_Registry",
     "Win32_System_Shutdown",
+    "Win32_System_SystemInformation",
     "Win32_System_Threading",
     "Win32_UI_HiDpi",
     "Win32_UI_Input_KeyboardAndMouse",

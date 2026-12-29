@@ -30,6 +30,9 @@ use residente::Tela;
 /// - sem argumentos ou com `--bandeja`, é o residente: Win32 puro, sem carregar o WinUI;
 /// - com `--ui=...`, é uma janela WinUI, que devolve toda a memória ao ser fechada.
 fn main() {
+    if atualizacao::comecar() {
+        return;
+    }
     let argumento = std::env::args().nth(1);
     match argumento.as_deref() {
         Some("--ui=biblioteca") => {
